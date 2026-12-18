@@ -63,6 +63,10 @@ BEF_FILE_PREFIX = "TEST_"
 # overwrites a live <job>.MAC. The job name inside the macro stays plain.
 MAC_FILE_PREFIX = "TEST_"
 
+# TEST COPY: put in front of the PowerMill PROJECT SAVE name only, so a test run
+# never clashes with a saved live project. NC program and part names stay plain.
+PROJECT_NAME_PREFIX = "TEST_"
+
 # Desktop path for daily timesheet log
 DESKTOP_PATH = os.path.join(os.path.expanduser("~"), "Desktop")
 
@@ -277,7 +281,7 @@ def generate_mac_file(job_name, dgk_full_path, output_dir, job_number):
         project_folder = os.path.join(POWERMILL_PROJECT_BASE, job_number)
         os.makedirs(project_folder, exist_ok=True)
         # Project save path uses forward slashes for PowerMill
-        project_save_path = f"{project_folder}\\{job_name}".replace("\\", "/")
+        project_save_path = f"{project_folder}\\{PROJECT_NAME_PREFIX}{job_name}".replace("\\", "/")
 
     # Replace placeholders in template
     # PowerMill uses forward slashes in paths
@@ -472,7 +476,7 @@ def main():
         shutil.copy2(mac_path, os.path.join(output_dir, LATEST_MAC_NAME))
         print(f"✓ Created: {os.path.basename(mac_path)}")
         if job_number:
-            print(f"  PowerMill project will save to: F:/Milling/Roeders Sessions/Customers/{job_number}/{job_name}")
+            print(f"  PowerMill project will save to: F:/Milling/Roeders Sessions/Customers/{job_number}/{PROJECT_NAME_PREFIX}{job_name}")
 
         # Generate .BEF file
         bef_path = generate_bef_file(job_name, output_dir)

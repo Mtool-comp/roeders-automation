@@ -14,6 +14,9 @@ Update this file at the end of every session. Keep it under 150 lines.
   - The script window shows `*** TEST COPY ***` at the top.
   - New setting `MAC_FILE_PREFIX = "TEST_"`. The job macro is written as `TEST_<job>.MAC`,
     so a test run never overwrites a live `<job>.MAC`. The job name inside the macro stays plain.
+  - New setting `PROJECT_NAME_PREFIX = "TEST_"`. The PowerMill project saves as
+    `F:\Milling\Roeders Sessions\Customers\<job number>\TEST_<job>`, so a test run never
+    clashes with a saved live project. NC program and part names stay plain.
 - Wrote `job_setup\Run_Test.mac`. It opens the project script and runs `LATEST_TEST.MAC`.
 - Added `.gitignore`, `git init`, branch `main`, remote added, first commit. Not pushed.
 
@@ -32,6 +35,8 @@ Update this file at the end of every session. Keep it under 150 lines.
    - Script window shows `*** TEST COPY ***`.
    - `C:\PowerMill_Setup_Macros\LATEST_TEST.MAC` and `TEST_<job>.MAC` are written;
      `LATEST.MAC` and `<job>.MAC` are not touched.
+   - The project saves as `TEST_<job>` in the job number folder. The live project is not touched.
+   - The tape still shows `LOADZERO="<job>"` with no `TEST_`.
    - `TEST_<job>.BEF` lands in `jobs\Setup_Files`; `SAVEZERO=` inside is the plain job name.
 4. Only after a good test: start module 3 (probing).
 
