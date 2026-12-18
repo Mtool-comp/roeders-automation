@@ -1,0 +1,57 @@
+; ===================================================================
+; ROEDERS PROBING SCRIPT - V3 (FINAL, SAFE, & ROBUST)
+;
+; This version uses separate, clear variables for all Z heights
+; to ensure safe operation for both side probing and top clearance.
+; ===================================================================
+
+; --- STEP 1: VERIFY THESE VALUES BEFORE RUNNING ---
+
+VAR $BlockWidth      = 220.0  ; Part width in X
+VAR $BlockDepth      = 210.0  ; Part depth in Y
+
+; !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+; --- Z-HEIGHT DEFINITIONS ---
+; *** CRITICAL: YOU MUST SET THIS VALUE! ***
+VAR $ApproxZ_Top     = 20  ; Approximate Z machine coordinate of the PART TOP.
+
+; --- Z-Height for probing the vertical side faces. Set slightly below the top.
+VAR $SideProbe_Z     = $ApproxZ_Top - 25.0  ; Probes 5mm below the top edge
+
+; --- Z-Height for safe clearance. Set slightly above the top.
+VAR $Clearance_Z     = $ApproxZ_Top + 5.0  ; 3mm clearance above the part
+; !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+; --- Safe location on the top face for probe touchdowns.
+VAR $SafeProbeX      = 80.0
+VAR $SafeProbeY      = 80.0
+
+; --- Points for probing the front edge to set rotation.
+VAR $ProbePoint_X1   = -100.0
+VAR $ProbePoint_X2   = 100.0
+VAR $FrontFaceY      = -$BlockDepth / 2 ; Calculates to -105.0
+
+; --- Name for the work offset (A=G54, B=G55, etc.)
+VAR $ZeroSaveName    = "A"
+
+; --- Main Program - Do Not Edit Below This Line ---
+Macoor -all
+getprobe
+
+; --- STEP 2: DE-SKEW (ROTATE COORDINATE SYSTEM) ---
+; Uses the dedicated '$SideProbe_Z' for safe contact on the front face.
+SLINE-A=Y -Y=$FrontFaceY -s1=x$ProbePoint_X1;y$FrontFaceY;z=$SideProbe_Z -s2=x$ProbePoint_X2;y$FrontFaceY;z=$SideProbe_Z
+
+; --- STEP 3: FIND Z-TOP DATUM ---
+; This is unchanged, probes Z=0 at the safe location.
+SPOINT -A=-Z -Z=0 -s1=x$SafeProbeX;y$SafeProbeY;z25.00
+
+; --- STEP 4: FIND X/Y CENTER ---
+; Uses the dedicated '$Clearance_Z' as the starting height to prevent crashing.
+SCBLOCK -A=X -X=0 -Y=0 -W=$BlockWidth -D=$BlockDepth -s1=x$SafeProbeX;y$SafeProbeY;z=$Clearance_Z
+
+; --- STEP 5: SAVE THE FINAL WORK OFFSET ---
+SAVEZERO=$ZeroSaveName
+
+putprobe
+m30

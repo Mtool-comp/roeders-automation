@@ -1,0 +1,13 @@
+// Run_Test.mac  -  PowerMill 12
+// TEST button. Sits next to Run_Job. Uses the PROJECT copy of the script.
+//   1. opens the test script (pick the model and machine there)
+//   2. waits for you to click OK
+//   3. runs the test job macro the script just made (LATEST_TEST.MAC)
+//
+// If a test fails, use Run_Job (the live copy) as normal.
+
+OLE FILEACTION 'open' 'C:\DEV\Projects\roeders-automation\job_setup\powermill_roders_workflow.py'
+
+MESSAGE INFO "TEST COPY - pick the model and machine. When it says COMPLETED, click OK here."
+
+MACRO "C:\PowerMill_Setup_Macros\LATEST_TEST.MAC"

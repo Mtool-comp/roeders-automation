@@ -1,0 +1,13 @@
+// Run_Job.mac  -  PowerMill 12
+// One button for a new job:
+//   1. opens the job script (pick the model and machine there)
+//   2. waits for you to click OK
+//   3. runs the job macro the script just made
+//
+// EDIT the script path below if your Script folder is somewhere else.
+
+OLE FILEACTION 'open' 'C:\Users\Powermill\Desktop\Script\powermill_roders_workflow.py'
+
+MESSAGE INFO "Pick the model and machine in the script window. When it says COMPLETED, click OK here."
+
+MACRO "C:\PowerMill_Setup_Macros\LATEST.MAC"

@@ -1,0 +1,37 @@
+VAR $Hole1X = -124
+VAR $Hole1Y = -99
+VAR $Hole2X = 124
+VAR $Hole2Y = -99.
+VAR $ProbeDepth =65.0
+
+
+MACOOR -ALL
+///SP.
+GETPROBE
+//TLC -probe
+
+LOADZERO=BLOCK_CENTER 
+
+
+
+//; Calculate target midpoint coordinates using arithmetic operators [NC Command Reference //Guide, 7.4.3].
+VAR $TargetCenterX = ($Hole1X + $Hole2X) / 2.0
+VAR $TargetCenterY = ($Hole1Y + $Hole2Y) / 2.0
+
+
+G00 X$TargetCenterX Y$TargetCenterY Z90.
+
+
+SDRILLTURN -Ang=0 -S1=x$Hole1X;y$Hole1Y;z$ProbeDepth -S2=x$Hole2X;y$Hole2Y;z$ProbeDepth
+
+
+SDRILLCENTER -TX=$TargetCenterX -TY=$TargetCenterY -S1=x$Hole1X;y$Hole1Y;z$ProbeDepth -S2=x$Hole2X;y$Hole2Y;z$ProbeDepth
+
+
+
+SAVEZERO=10675I45
+
+
+
+PUTPROBE
+M30

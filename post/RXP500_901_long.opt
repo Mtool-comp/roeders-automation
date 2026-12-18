@@ -1,0 +1,358 @@
+machine heidiso
+
+#  Mould Teknik
+#  Option for Roeders 3 axes machine with RMS6 3.xx Control
+#  Code : 3000
+#
+#  Last Modified - jla - 22.07.2002 - "special" words removed for basic output
+#  Last Modified - jla - 23.07.2002 - added PartID and "PT"
+#  Last Modified - jla - 26.07.2002 - added dynamic variables based on Tolerance
+#  Last Modified - jla - 26.07.2002 - finish toleranc new 0.005
+#                                   - removed , from LOADZERO statement
+#  Last Modified - jla - 15.08.2002 - scale factor for SM set to 33 and max feed to 30000
+#  Last Modified - jla - 22.08.2002 - TLM-CLEAN M5 added before ToolChange
+#                                   - SM set to 0.0 for thickness < 0.0
+#                                   - WAIT=120 added for finish tolerance toolpaths
+#  Last Modified - jla - 27.08.2002 - Axis change removed
+#                                   - M8/M9 replaced with CLEANON/CLEANOFF
+#                                   - Mist coolant will give M8/M9
+#                                   - TOL= gives (Tolerance * 2)
+#  Last Modified - jla - 30.08.2002 - XCALL PALLET_CLEAN.bef added at end of tape
+#  Last Modified - MF  - 04.12.2026 - ID (LOADZERO part name) field width 15 -> 30
+
+  define word %D
+    address letter  = "// Date - "
+    address width   = 10
+    field width     = 2
+  end define
+
+  define word %M
+    address letter  = "."
+    address width   = 1
+    field width     = 2
+  end define
+
+  define word %Y
+    address letter  = "."
+    address width   = 1
+    field width     = 2
+  end define
+
+  define word %h
+    address letter  = " - "
+    address width   = 3
+    field width     = 2
+  end define
+
+  define word %m
+    address letter  = ":"
+    address width   = 1
+    field width     = 2
+    decimal places  = 0
+    decimal point   = false
+  end define
+
+  define word %s
+    address letter  = ":"
+    address width   = 1
+    field width     = 2
+  end define
+
+  define word TPN
+    address letter = "// TOOLPATH - "
+    address width  = 14
+    field width    = 20
+    leading zeros  = false
+  end define
+
+  define word TN 
+    address letter  = " "
+    address width   = 1
+    field width     = 30
+  end define
+
+  define word TT
+    address letter = "// TOOL TYPE "
+    address width  = 13
+    field width    = 32
+    decimal places = 0
+    decimal point  = false
+    leading zeros  = false
+    trailing zeros = false
+  end define
+
+  define word TD
+    address letter = "// TOOL DIA. "
+    address width  = 13
+    field width    = 8
+    scale factor   = 2
+    decimal places = 3
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = false
+  end define
+
+  define word TR
+    address letter = " TIP RAD "
+    address width  = 9
+    scale factor   = 1
+    field width    = 8
+    decimal places = 3
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = false
+  end define
+
+  define word TLH
+    address letter = " LENGTH "
+    address width  = 8
+    scale factor   = 1
+    field width    = 8
+    decimal places = 3
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = false
+  end define
+
+  define word TOL
+    address letter = "// Tolerance = "
+    address width  = 15
+    field width    = 5
+    decimal places = 3
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = false
+  end define
+
+  define word THK
+    address letter = "  Allowance = "
+    address width  = 14
+    field width    = 7
+    decimal places = 3
+    scale factor   = 1
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = true
+    sign           = always
+  end define
+
+  define word SM
+    address letter = "SM="
+    address width  = 3
+    scale factor   = 30
+    scale divisor  = 100
+    field width    = 5
+    decimal places = 2
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = false
+    sign           = if negative
+  end define
+
+  define word M3
+    address letter = "M"
+    address width  = 1
+    field width    = 2
+  end define
+
+  define word TLR
+    address letter = "TOL="
+    address width  = 4
+    field width    = 5
+    decimal places = 3
+    decimal point  = true
+    leading zeros  = false
+    trailing zeros = false
+    scale factor   = 2
+  end define
+
+  define format ( ID )
+    address letter = "LOADZERO=\\""
+    address width  = 10
+    field width    = 30
+  end define
+
+  define format ( G1 G3 G2 )
+    leading zeros = false
+  end define   
+
+  define format ( X Y Z I J K L R R2 Z2 Q )
+    decimal places = 5
+  end define
+
+  define format ( F )
+    field width    = 5
+    metric formats
+    decimal places = 0
+    decimal point  = false
+    trailing zeros = true
+  end define
+
+  define format ( E )
+    not permanent
+  end define
+
+  define format ( M1 M2 )
+    leading zeros = false
+  end define
+
+  define format all
+    tape position = 1
+  end define
+
+  define format ( %D %M %Y %h %m %s )
+    tape position = 0
+  end define
+
+  word order = ( + %D %M %Y %h %m %s )
+  word order = ( + TPN TN TT TD TR TLH TOL THK SM TLR )
+
+  define keys
+    tool radius = R
+  end define
+
+  define codes
+    coolant off      = M3 9
+    coolant on       = M3 7
+    coolant on mist  = M3 8
+    coolant on flood = M3 7
+    coolant on tap   = M3 7
+  end define
+
+  block order     = true
+  block start     = 1
+  block increment = 1
+  max feedrate    = 42000.0
+  rapid feedrate  = 42000.0
+  zero            = "0.0"
+  integer 6       = 2
+  integer 7       = 0
+  integer 26      = 0
+
+  define block tape start
+    %D Day ; %M Month ; %Y Year ; %h Hour ; %m Minutes ; %s Seconds
+    "MACOOR -ALL"
+     ID PartID ; "\""
+  end define
+
+  define block tool change first
+    N ; tool number
+    if ( Tolerance < 0.009 )
+      N ; M1 3 ; S ToolSpeed[ToolNumber] ; " RESETTOOLDATA WAIT=180 TLC-CLEAN" 
+    else
+      N ; M1 3 ; S ToolSpeed[ToolNumber] ; " RESETTOOLDATA TLC-CLEAN" 
+    end if
+      if ( Tolerance > 0.045)
+        if ( Thickness < 0.0 )
+          "RMAX=7 RADMAX=3000 " ; TLR Tolerance ; SM 0 
+        else
+          "RMAX=7 RADMAX=3000 " ; TLR Tolerance ; SM Thickness 
+        end if
+      end if 
+      if ( Tolerance > 0.009 and Tolerance < 0.045 )
+        if ( Thickness < 0.0 )
+          "RMAX=4 RADMAX=3000 " ; TLR Tolerance ; SM 0 
+        else
+          "RMAX=4 RADMAX=3000 " ; TLR Tolerance ; SM Thickness 
+        end if
+      end if 
+      if ( Tolerance < 0.008 )
+        if ( Thickness < 0.0 )
+          "RMAX=2 RADMAX=3000 " ; TLR Tolerance ; SM 0 
+        else
+          "RMAX=2 RADMAX=3000 " ; TLR Tolerance ; SM Thickness 
+        end if
+      end if
+    TD ToolRadius[ToolNum] ; TR TipRadius[ToolNum] ; TLH ToolLength[ToolNum]
+    TOL Tolerance ; THK Thickness
+  end define
+
+  define block tool change
+    if ( Word[57] = 7 )
+      N ; " CLEANOFF"
+    end if
+    if ( Word[57] = 8 )
+      N ; M3 9
+    end if
+   N ; " TLM-CLEAN M5"
+    N ; tool number 
+    if ( Tolerance < 0.009 )
+      N ; M1 3 ; S ToolSpeed[ToolNumber] ; " RESETTOOLDATA WAIT=180 TLC-CLEAN" 
+    else
+      N ; M1 3 ; S ToolSpeed[ToolNumber] ; " RESETTOOLDATA TLC-CLEAN" 
+    end if
+      if ( Tolerance > 0.045)
+        if ( Thickness < 0.0 )
+          "RMAX=7 RADMAX=3000 " ; TLR Tolerance ; SM 0 
+        else
+          "RMAX=7 RADMAX=3000 " ; TLR Tolerance ; SM Thickness 
+        end if
+      end if 
+      if ( Tolerance > 0.009 and Tolerance < 0.045 )
+        if ( Thickness < 0.0 )
+          "RMAX=4 RADMAX=3000 " ; TLR Tolerance ; SM 0 
+        else
+          "RMAX=4 RADMAX=3000 " ; TLR Tolerance ; SM Thickness 
+        end if
+      end if 
+      if ( Tolerance < 0.008 )
+        if ( Thickness < 0.0 )
+          "RMAX=2 RADMAX=3000 " ; TLR Tolerance ; SM 0 
+        else
+          "RMAX=2 RADMAX=3000 " ; TLR Tolerance ; SM Thickness 
+        end if
+      end if
+    TD ToolRadius[ToolNum] ; TR TipRadius[ToolNum] ; TLH ToolLength[ToolNum]
+    TOL Tolerance ; THK Thickness
+  end define
+
+  define block move from
+  end define
+ 
+  define block cldat 1094
+    set swa
+    set swb
+  end define
+
+  define block move rapid
+    if ( swa )
+      TPN ToolPathName
+      unset swa
+    end if
+      if ( Word[57] = 7 )
+        if ( swb )
+          N ; " CLEANON -ON:2-CYCLE:10 M8"
+          unset swb
+          set swc
+        end if
+      end if
+      if ( Word[57] = 8 )
+        if ( swb )
+           N ; M3 8
+         unset swb
+         set swd
+        end if
+      end if
+    N ; G1 ; G2 ; G3 ; G4 ; x coord ; y coord ; z coord ; feedrate ; M1 ; M2 
+  end define
+
+  define block move linear
+    if ( swa )
+      TPN ToolPathName
+      unset swa
+    end if
+    N ; G1 ; G2 ; x coord ; y coord ; z coord ; tool radius ; feedrate ; M1 ; M2 
+  end define
+
+  define block tape end 
+    if ( swc )
+      N ; " CLEANOFF"
+    end if
+    if ( swd )
+      N ; M3 9
+    end if
+    N ; " TLM-CLEAN M5"
+    N ; M1 30
+  end define
+
+end

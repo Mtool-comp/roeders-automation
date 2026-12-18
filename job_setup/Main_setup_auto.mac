@@ -1,0 +1,65 @@
+// Main_setup_auto.mac  -  PowerMill 12
+// Imports the RPX500_901 template, finds the workplanes whose names
+// contain "top" and "bottom" (e.g. "item 7 top" / "item 7 bottom"),
+// then sets each folder's toolpaths to the right one and reapplies them.
+
+// Stop if the template is already in this session (avoids REF_1, REF_2 copies)
+IF entity_exists('toolpath', 'REF') {
+	MESSAGE WARN "Template already loaded - REF toolpath exists. Macro stopped."
+	MACRO ABORT
+}
+
+IMPORT TEMPLATE PROJECT FILEOPEN
+"C:\Roeders_HighSpeed_Templates\RPX500_901\misc\Main_setup.ptf"
+
+// ---- Find the top and bottom workplanes by name ----
+STRING top = ""
+STRING bot = ""
+FOREACH wp IN folder('Workplane') {
+	IF position(lcase($wp.Name), 'top') >= 0 {
+		$top = $wp.Name
+	}
+	IF position(lcase($wp.Name), 'bot') >= 0 {
+		$bot = $wp.Name
+	}
+}
+
+// If a name didn't match, ask for it instead
+IF $top == "" {
+	$top = INPUT "No workplane with TOP in its name - type the top workplane name"
+}
+IF $bot == "" {
+	$bot = INPUT "No workplane with BOTTOM in its name - type the bottom workplane name"
+}
+
+// ---- Block: model size on the TOP workplane, +1mm on top for stock ----
+// Assumes the top workplane sits at the highest point of the model,
+// so Z max = 0 after reset and 1.0 gives 1mm above it.
+FORM BLOCK
+EDIT BLOCK ZMAX UNLOCK
+ACTIVATE WORKPLANE $top
+EDIT BLOCK RESET
+EDIT BLOCK ZMAX "1.0"
+EDIT BLOCK ZMAX LOCK
+BLOCK ACCEPT
+
+// ---- Top surface toolpaths ----
+FOREACH tp IN folder('Toolpath\top_surface') {
+	ACTIVATE TOOLPATH $tp.Name
+	FORM TOOLPATH
+	EDIT TPPAGE WORKPLANE
+	ACTIVATE WORKPLANE $top
+	EDIT TOOLPATH $tp.Name REAPPLYFROMGUI
+}
+
+// ---- Bottom surface toolpaths ----
+FOREACH tp IN folder('Toolpath\Bottom_surface ') {
+	ACTIVATE TOOLPATH $tp.Name
+	FORM TOOLPATH
+	EDIT TPPAGE WORKPLANE
+	ACTIVATE WORKPLANE $bot
+	EDIT TOOLPATH $tp.Name REAPPLYFROMGUI
+}
+
+// Leave the top workplane active at the end
+ACTIVATE WORKPLANE $top
