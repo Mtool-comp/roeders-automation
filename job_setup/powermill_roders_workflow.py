@@ -59,6 +59,10 @@ LATEST_MAC_NAME = "LATEST_TEST.MAC"  # TEST COPY: never clashes with the live LA
 # The SAVEZERO= name inside the .BEF stays the plain job name.
 BEF_FILE_PREFIX = "TEST_"
 
+# TEST COPY: put in front of the job .MAC FILE NAME only, so a test run never
+# overwrites a live <job>.MAC. The job name inside the macro stays plain.
+MAC_FILE_PREFIX = "TEST_"
+
 # Desktop path for daily timesheet log
 DESKTOP_PATH = os.path.join(os.path.expanduser("~"), "Desktop")
 
@@ -265,7 +269,7 @@ def check_mac_exists(mac_path):
 
 def generate_mac_file(job_name, dgk_full_path, output_dir, job_number):
     """Generate .MAC file from template."""
-    mac_path = os.path.join(output_dir, f"{job_name}.MAC")
+    mac_path = os.path.join(output_dir, f"{MAC_FILE_PREFIX}{job_name}.MAC")
 
     # Create PowerMill project folder if job number exists
     project_save_path = ""
@@ -447,7 +451,7 @@ def main():
     print("Step 2: Checking for existing files")
     print("-" * 70)
 
-    mac_path = os.path.join(output_dir, f"{job_name}.MAC")
+    mac_path = os.path.join(output_dir, f"{MAC_FILE_PREFIX}{job_name}.MAC")
     action = check_mac_exists(mac_path)
 
     if action == 'cancel':
